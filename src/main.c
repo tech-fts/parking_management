@@ -1,9 +1,10 @@
 #include <stdio.h>
-#include "../include/vehicle.h"
+#include <stdlib.h>
+#include "vehicle.h"
 
 void vehicle_service(){
     int init_capacity = 5, count = 0;
-    struct Vehicle *vehicles = malloc(init_capacity * sizeof(*vehicles))
+    struct Vehicle *vehicles = malloc(init_capacity * sizeof(*vehicles));
     int vehicleId = 000001;
 
     if (vehicles == NULL){
