@@ -44,29 +44,71 @@ void register_vehicle(struct Vehicle *vehicles, int *count, int *capacity, int *
     }
 }
 
-void display_vehicle(Vehicle *vehicles, int count) {
-
-    if (count == 0) {
-        printf("There are no vehicles to display.\n");
+void display_vehicle(struct Vehicle *vehicles, int *count){
+    if(count == 0){
+        printf("There is no more vehicle to view");
         return;
     }
 
-    printf("\n");
-    printf("ID\tPlate Number\tVehicle Type\tEntry Time\tExit Time\tParking Fee\tStatus\n");
+    for(int i=0; i < count; i++){
+        printf("Vehicle ID: %d\n", vehicles[i].id);
+        printf("Plate Number: %s\n", vehicles[i].plate_number);
+        printf("Vehicle Type: %s\n", vehicles[i].vehicle_type);
+        printf("Entry Time: %s\n", vehicles[i].entry_time);
+        printf("Exit Time: %s\n", vehicles[i].exit_time);
+        printf("Parking Fee: %.2f\n", vehicles[i].parking_fee);
+        printf("Is Parked: %d\n", vehicles[i].is_parked);
+        printf("-------------------------\n");
+    }
+}
 
-    for (int i = 0; i < count; i++) {
+void search_vehicle(struct Vehicle *vehicles, int *count){
+    if(count == 0){
+        printf("There is no more vehicle to search");
+        return;
+    }
 
-        printf("%d\t", vehicles[i].id);
-        printf("%s\t", vehicles[i].plate_number);
-        printf("%s\t", vehicles[i].vehicle_type);
-        printf("%s\t", vehicles[i].entry_time);
-        printf("%s\t", vehicles[i].exit_time);
-        printf("%.2f\t", vehicles[i].parking_fee);
+    char searchPlate[30];
+    printf("Enter vehicle plate number to search: ");
+    scanf("%29s", searchPlate);
 
-        if (vehicles[i].is_parked == 1) {
-            printf("Parked\n");
-        } else {
-            printf("Exited\n");
+    for(int i=0; i < count; i++){
+        if(strcmp(vehicles[i].plate_number, searchPlate) == 0){
+            printf("Vehicle ID: %d\n", vehicles[i].id);
+            printf("Plate Number: %s\n", vehicles[i].plate_number);
+            printf("Vehicle Type: %s\n", vehicles[i].vehicle_type);
+            printf("Entry Time: %s\n", vehicles[i].entry_time);
+            printf("Exit Time: %s\n", vehicles[i].exit_time);
+            printf("Parking Fee: %.2f\n", vehicles[i].parking_fee);
+            printf("Is Parked: %d\n", vehicles[i].is_parked);
+            return;
         }
     }
+
+    printf("Vehicle with plate number %s not found.\n", searchPlate);
+}
+
+void delete_vehicle(struct Vehicle *vehicles, int *count){
+    if(count == 0){
+        printf("There is no more vehicle to delete");
+        return;
+    }
+
+    char deletePlate[30];
+    printf("Enter vehicle plate number to delete: ");
+    scanf("%29s", deletePlate);
+
+    for(int i=0; i < count; i++){
+        if(strcmp(vehicles[i].plate_number, deletePlate) == 0){
+            // Shift all vehicles after the deleted one
+            for(int j = i; j < count - 1; j++){
+                vehicles[j] = vehicles[j + 1];
+            }
+            (*count)--;
+            printf("Vehicle with plate number %s deleted successfully.\n", deletePlate);
+            return;
+        }
+    }
+
+    printf("Vehicle with plate number %s not found.\n", deletePlate);
 }
