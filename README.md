@@ -1,19 +1,19 @@
 # Parking Management
 
-A C project scaffold for a parking management application. The repository has
-places for parking logic, vehicle handling, file storage, and tests, but those
-modules are not implemented yet.
+A C parking management project with an in-memory vehicle menu, data structures
+for vehicles and parking visits, and CSV file read/write functions.
 
 ## Current status
 
-- `src/main.c` contains an entry point that returns successfully without output.
-- The remaining source files and headers are empty placeholders.
-- `data/parking.csv` is empty; no data format or persistence behavior is defined.
-- `tests/test_vehicle.c` is empty; there are no runnable tests yet.
-- `Makefile` and `.gitignore` are empty.
-
-There is currently no parking workflow, interactive menu, or vehicle management
-functionality to use.
+- Vehicle records store an ID, plate number, and vehicle type.
+- Parking records store an ID, a vehicle ID, entry and exit times, and a fee.
+- The interactive vehicle menu supports registering, displaying, searching, and
+  deleting vehicles in memory.
+- Registering a vehicle automatically creates a parking record for it and asks
+  for its entry time.
+- Parking exit/fee workflows are not implemented yet.
+- File functions are implemented, but the menu does not load or save data yet.
+- `tests/test_vehicle.c` is empty, and there is no configured Makefile.
 
 ## Requirements
 
@@ -28,21 +28,13 @@ From the repository root:
 
 ```sh
 mkdir -p build
-cc -std=c11 -Wall -Wextra -pedantic -Iinclude src/main.c -o build/parking_management
+cc -std=c11 -Wall -Wextra -pedantic -Iinclude src/main.c src/vehicle.c src/parking.c src/file.c -o build/parking_management
 ./build/parking_management
 ```
 
-The program currently prints nothing and exits with status `0`. You can check
-the exit status immediately after running it:
-
-```sh
-echo $?
-```
-
-Only `src/main.c` is needed for the current executable. Add the other source
-files to the build command as their implementations are introduced. Build
-automation is not configured, so use the compiler command above until the
-Makefile is implemented.
+The menu currently stores data only for the lifetime of the program. The
+functions in `file.h` can read and write the records, but the menu does not call
+them yet. Build automation is not configured, so use the compiler command above.
 
 ## Project layout
 
@@ -52,14 +44,14 @@ parking_management/
 ├── data/
 │   └── parking.csv        # Empty data file placeholder
 ├── include/
-│   ├── file.h             # File storage declarations placeholder
-│   ├── parking.h          # Parking declarations placeholder
-│   └── vehicle.h          # Vehicle declarations placeholder
+│   ├── file.h             # File storage declarations
+│   ├── parking.h          # Parking record data type
+│   └── vehicle.h          # Vehicle data type and vehicle operations
 ├── src/
-│   ├── file.c             # File storage implementation placeholder
+│   ├── file.c             # CSV file storage implementation
 │   ├── main.c             # Application entry point
-│   ├── parking.c          # Parking implementation placeholder
-│   └── vehicle.c          # Vehicle implementation placeholder
+│   ├── parking.c          # Creates parking records for vehicles
+│   └── vehicle.c          # In-memory vehicle operations
 ├── tests/
 │   └── test_vehicle.c     # Vehicle test placeholder
 ├── LICENSE                # MIT license
@@ -67,11 +59,35 @@ parking_management/
 └── README.md
 ```
 
+## Data model
+
+`Vehicle` contains vehicle identity and description only. Each `Parking` record
+refers to its vehicle through the integer `vehicle_id`, allowing one vehicle to
+have multiple parking visits. A visit with an empty `exit_time` can represent
+an active parking session once parking workflows are implemented.
+
+## File storage functions
+
+Include `file.h` and pass a filename to the functions. `create_file` creates an
+empty file if it does not exist and preserves existing contents. The write
+functions replace the file with the supplied records; the read functions load
+records into a dynamic array, increasing its capacity when needed. Every
+function returns `1` on success and `0` on failure.
+
+The files use comma-separated rows without a header:
+
+```text
+vehicle: 1,ABC123,Car
+parking: 1,1,2026-12-03T19:00,,0
+```
+
+Vehicle plate/type and parking times must not contain commas or newlines. The
+caller owns and must free any arrays allocated or expanded by a read function.
+
 ## Development
 
-The next steps are to define the vehicle and parking data structures, implement
-the corresponding modules, decide on a storage format, and add tests and build
-targets. These are suggested development steps, not existing capabilities.
+Next steps include connecting file loading/saving to the menu, implementing
+parking exit/fee workflows, and adding tests and build targets.
 
 The empty `.gitignore` does not exclude generated binaries. Keep local build
 artifacts out of commits.
